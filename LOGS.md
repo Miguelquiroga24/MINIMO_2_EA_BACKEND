@@ -38,6 +38,9 @@ Lo que backend y frontend tienen que cumplir igual. Si algo de aquí cambia, se 
   `trustedContacts` es opcional, admite `[]` para quitarlos y como mucho 3 (el cuarto, 422).
 - **Con quién abrir un Date**: `GET /users/directory` (con sesión, cualquier rol) responde `{ users: [{ _id, name, degree?, photo? }] }`: los demás usuarios
   de rol `user` activos, ordenados por nombre.
+- **Token push del móvil**: `PUT /users/me/push-token` con `{ token }` lo guarda y `DELETE /users/me/push-token` con `{ token }` lo quita (los dos con sesión,
+  responden 204, o 422 si el token no es de FCM ni de Expo). La app lo envía al iniciar sesión y lo quita al cerrarla. Cuando hay match en La Orla, la API
+  avisa con una notificación a quien había dado el A+ primero: `{ title, body, data: { type: 'match', dateId } }`.
 - **Usuario**: `{ _id, name, email, role, birthDate?, degree?, lookingFor?, bio?, photo?, active, deleted, deletedAt?, createdAt, updatedAt }`, nunca con
   contraseña. `photo` es una imagen PNG o JPG en base64 (`data:image/...;base64,...`, 200 000 caracteres como mucho). Los contactos de confianza
   (`trustedContacts`: hasta 3, cada uno `{ name, email, phone? }`) son privados y **no van** en el usuario: ninguna respuesta de hoy los incluye.
@@ -643,3 +646,17 @@ La bitácora del Seminario 7, de donde viene este código, se conserva en el tag
   `REFRESH_COOKIE_PATH=/api/auth`, `COOKIE_SECURE=true` y `CORS_ORIGINS=https://ea3.upc.edu`. Comprobado desde fuera: `/api/ping`, login, refresh
   al recargar, chat por socket.io (en polling, porque el proxy no deja pasar WebSocket), backoffice, y el 27017 cerrado. El guion y las lecciones del
   despliegue están en el README de [STUDATE---DOCKER](https://github.com/mariacazorla/STUDATE---DOCKER).
+
+### 2026-12-22 · Notificaciones push cuando hay match (`feat/notificaciones-push`)
+
+- Cuando hay match en La Orla, a la persona que había dado el A+ primero le llega un aviso al móvil ("¡Tienes un match!"), aunque no tenga
+  la app abierta. Quien vota segundo no lo necesita: ya ve la pantalla del match.
+- El usuario guarda los tokens push de sus móviles (`pushTokens`, con `select: false` como la contraseña). La app los manda con
+  `PUT /users/me/push-token` al iniciar sesión y los quita al cerrarla. Si un móvil cambia de cuenta, el token se le quita a la anterior.
+- `PushService` envía según el tipo de token: los de FCM (Android con la app compilada) directamente a Firebase Cloud Messaging con
+  `firebase-admin`, y los de Expo Go al servicio de push de Expo. El envío no se espera: si falla, el voto sigue igual y queda en el log.
+  Los tokens que FCM o Expo dicen que ya no existen se borran.
+- Proyecto de Firebase propio con la app Android `edu.upc.studate`. La clave de la cuenta de servicio va en `FIREBASE_SERVICE_ACCOUNT` (fuera del repo).
+- Probado en un iPhone con Expo Go: dos matches (desde otro usuario con `fetch`): la notificación llega con el móvil bloqueado y al tocarla se abre el chat del Date. Con FCM se ha
+  comprobado que las credenciales funcionan con un envío de prueba (`dryRun`); en Android no se ha podido probar por no tener un móvil Android.
+- La card con los escenarios en Gherkin es la H14 (issue #17 de este repo).

@@ -92,6 +92,7 @@ cp .env.example .env
 | `JWT_REFRESH_SECRET` | Secreto con el que se firma el refresh token; distinto del anterior. **Obligatoria** | valor de clase en `.env.example` |
 | `JWT_EXPIRES_IN` | Cuánto dura el access token | `15m` (15 minutos) |
 | `JWT_REFRESH_EXPIRES_IN` | Cuánto dura el refresh token | `7d` (7 días) |
+| `FIREBASE_SERVICE_ACCOUNT` | Opcional: ruta al .json de la cuenta de servicio de Firebase, para enviar las notificaciones push por FCM. Es secreto: fuera del repo | sin valor (sin avisos por FCM) |
 
 Si falta `JWT_SECRET` o `JWT_REFRESH_SECRET`, la API no arranca y dice qué variable falta. Si ya tenías
 un `.env` de antes de la autenticación, copia esas cuatro líneas de `.env.example`.
