@@ -50,6 +50,11 @@ const JWT_REFRESH_SECRET = required('JWT_REFRESH_SECRET');
 const JWT_EXPIRES_IN = (process.env.JWT_EXPIRES_IN || '15m') as SignOptions['expiresIn'];
 const JWT_REFRESH_EXPIRES_IN = (process.env.JWT_REFRESH_EXPIRES_IN || '7d') as SignOptions['expiresIn'];
 
+// Ruta al fichero de la cuenta de servicio de Firebase (el .json que se descarga en la consola de Firebase,
+// Configuracion > Cuentas de servicio). Con el, la API envia las notificaciones push por FCM. Es opcional:
+// sin el, la API arranca igual y solo se envian los avisos de Expo. El fichero es secreto: nunca en el repo
+const FIREBASE_SERVICE_ACCOUNT = process.env.FIREBASE_SERVICE_ACCOUNT || '';
+
 export const config = {
     mongo: {
         url: MONGO_URL
@@ -70,5 +75,8 @@ export const config = {
         refreshSecret: JWT_REFRESH_SECRET,
         expiresIn: JWT_EXPIRES_IN,
         refreshExpiresIn: JWT_REFRESH_EXPIRES_IN
+    },
+    firebase: {
+        serviceAccount: FIREBASE_SERVICE_ACCOUNT
     }
 };

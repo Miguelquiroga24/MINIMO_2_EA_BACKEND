@@ -335,12 +335,13 @@ export const Schemas = {
                 .max(MAX_TRUSTED_CONTACTS)
         }),
 
-        // El token push del movil: el que da Expo en el telefono, con la forma ExponentPushToken[...]
+        // El token push del movil: el de FCM (letras, numeros, guiones, guiones bajos y dos puntos) o el de
+        // Expo Go, con la forma ExponentPushToken[...]
         pushToken: Joi.object({
             token: Joi.string()
                 .trim()
-                .max(200)
-                .regex(/^Expo(nent)?PushToken\[.+\]$/)
+                .max(4096)
+                .regex(/^(Expo(nent)?PushToken\[.+\]|[\w:-]{100,})$/)
                 .required()
                 .example('ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]')
         })
