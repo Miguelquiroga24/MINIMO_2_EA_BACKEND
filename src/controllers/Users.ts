@@ -47,6 +47,29 @@ const updateMe = async (req: Request, res: Response, next: NextFunction) => {
     }
 };
 
+// Guarda el token push del movil del usuario con sesion. Joi ya ha comprobado que el token tiene la
+// forma de Expo. No hay nada que devolver: 204
+const savePushToken = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        await UserService.savePushToken(req.user!.id, req.body.token);
+
+        res.status(204).send();
+    } catch (error) {
+        next(error);
+    }
+};
+
+// Quita el token push del usuario con sesion (la app lo llama al cerrar sesion). Si no lo tenia, tambien 204
+const removePushToken = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        await UserService.removePushToken(req.user!.id, req.body.token);
+
+        res.status(204).send();
+    } catch (error) {
+        next(error);
+    }
+};
+
 // Devuelve con quien puede abrir un Date el usuario con sesion (todos menos el)
 const readDirectory = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -201,4 +224,4 @@ const deleteUser = async (req: Request<{ userId: string }>, res: Response, next:
     }
 };
 
-export default { readMe, updateMe, readDirectory, listUsers, readUser, createUser, updateUser, archiveUser, restoreUser, deleteUser };
+export default { readMe, updateMe, savePushToken, removePushToken, readDirectory, listUsers, readUser, createUser, updateUser, archiveUser, restoreUser, deleteUser };

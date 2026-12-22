@@ -50,6 +50,46 @@ router.put('/me', VerifyToken, ValidateJoi(Schemas.user.updateMe), controller.up
 
 /**
  * @openapi
+ * /users/me/push-token:
+ *   put:
+ *     tags: [Users]
+ *     summary: Guarda el token push del móvil del usuario con sesión
+ *     description: >
+ *       La app del móvil lo envía al iniciar sesión, después de que el usuario acepte las notificaciones.
+ *       Con él la API le avisa en el móvil, por ejemplo cuando hay match en La Orla. Si ese móvil tenía
+ *       sesión con otra cuenta, el token se le quita a la otra.
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema: { $ref: '#/components/schemas/PushTokenInput' }
+ *     responses:
+ *       204:
+ *         description: Token guardado
+ *       401: { $ref: '#/components/responses/Unauthorized' }
+ *       422: { $ref: '#/components/responses/Unprocessable' }
+ *   delete:
+ *     tags: [Users]
+ *     summary: Quita el token push del móvil
+ *     description: La app lo llama al cerrar sesión, para que a ese móvil no le lleguen más avisos de esta cuenta.
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema: { $ref: '#/components/schemas/PushTokenInput' }
+ *     responses:
+ *       204:
+ *         description: Token quitado (también si no estaba)
+ *       401: { $ref: '#/components/responses/Unauthorized' }
+ *       422: { $ref: '#/components/responses/Unprocessable' }
+ */
+
+// El token push del movil. Tambien van antes que /:userId
+router.put('/me/push-token', VerifyToken, ValidateJoi(Schemas.user.pushToken), controller.savePushToken);
+router.delete('/me/push-token', VerifyToken, ValidateJoi(Schemas.user.pushToken), controller.removePushToken);
+
+/**
+ * @openapi
  * /users/directory:
  *   get:
  *     tags: [Users]

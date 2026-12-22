@@ -57,6 +57,10 @@ export interface IUser {
     // Contactos de confianza para el boton de ayuda. Son opcionales: nadie esta obligado a ponerlos
     trustedContacts?: ITrustedContact[];
 
+    // Tokens de notificaciones push de los moviles donde el usuario tiene la app con sesion. Los da Expo
+    // en el telefono (ExponentPushToken[...]) y la app los envia al iniciar sesion. Uno por movil
+    pushTokens?: string[];
+
     // ---- Estado de la cuenta ----
 
     // Un admin puede desactivar a un usuario: un usuario inactivo no puede iniciar sesion ni usar la API
@@ -148,6 +152,9 @@ const UserSchema: Schema = new Schema(
                 message: `Como mucho ${MAX_TRUSTED_CONTACTS} contactos de confianza`
             }
         },
+
+        // Los tokens push tampoco salen en ninguna consulta: solo los lee PushService al enviar un aviso
+        pushTokens: { type: [String], select: false },
 
         // Por defecto un usuario esta activo
         active: { type: Boolean, default: true },

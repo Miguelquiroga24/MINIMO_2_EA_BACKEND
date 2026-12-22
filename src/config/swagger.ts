@@ -20,6 +20,7 @@ const { swagger: refreshInput } = j2s(Schemas.auth.refresh);
 const { swagger: userInput } = j2s(Schemas.user.create);
 const { swagger: userUpdateInput } = j2s(Schemas.user.update);
 const { swagger: myProfileInput } = j2s(Schemas.user.updateMe);
+const { swagger: pushTokenInput } = j2s(Schemas.user.pushToken);
 const { swagger: gradeInput } = j2s(Schemas.grade.create);
 const { swagger: gradeUpdateInput } = j2s(Schemas.grade.update);
 const { swagger: orlaVoteInput } = j2s(Schemas.orla.vote);
@@ -378,6 +379,7 @@ const swaggerDocument = swaggerJsdoc({
                 UserInput: userInput,
                 UserUpdateInput: userUpdateInput,
                 MyProfileInput: myProfileInput,
+                PushTokenInput: pushTokenInput,
                 User: userSchema,
                 GradeInput: gradeInput,
                 GradeUpdateInput: gradeUpdateInput,

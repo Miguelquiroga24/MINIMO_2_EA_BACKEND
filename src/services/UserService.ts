@@ -57,6 +57,19 @@ export const updateMe = (userId: string, data: Partial<MyProfileUpdate>) => {
     return User.findOneAndUpdate({ _id: userId }, data, { new: true, runValidators: true }).select('+trustedContacts');
 };
 
+// Guarda el token push del movil del usuario. Si ese movil tenia sesion con otra cuenta, el token se le
+// quita a la otra: asi los avisos de una cuenta no le llegan a quien ya no la usa en ese telefono.
+// $addToSet no lo repite si el usuario ya lo tenia
+export const savePushToken = async (userId: string, token: string) => {
+    await User.updateMany({ _id: { $ne: userId }, pushTokens: token }, { $pull: { pushTokens: token } });
+    await User.updateOne({ _id: userId }, { $addToSet: { pushTokens: token } });
+};
+
+// Quita el token push del usuario, por ejemplo al cerrar sesion en el movil
+export const removePushToken = async (userId: string, token: string) => {
+    await User.updateOne({ _id: userId }, { $pull: { pushTokens: token } });
+};
+
 // Funcion que devuelve la lista de usuarios con los que se puede abrir un Date: los demas usuarios
 // normales activos (el prehook ya quita a los inactivos y a los archivados), ordenados por nombre.
 // Solo se devuelven datos que cualquier usuario puede ver en la app: nombre, titulacion y foto
@@ -170,4 +183,4 @@ export const deleteUser = async (userId: string): Promise<DeleteUserResult> => {
     return 'deleted';
 };
 
-export default { getUserById, getMe, updateMe, getDirectory, getUsers, getUserForAdmin, createUser, updateUser, archiveUser, restoreUser, deleteUser };
+export default { getUserById, getMe, updateMe, savePushToken, removePushToken, getDirectory, getUsers, getUserForAdmin, createUser, updateUser, archiveUser, restoreUser, deleteUser };
