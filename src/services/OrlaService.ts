@@ -3,6 +3,7 @@ import DateModel from '../models/Date';
 import Grade, { GradeValue } from '../models/Grade';
 import User from '../models/User';
 import { deleteDate, openDateIfMutual } from './DateService';
+import { notifyMatch } from './PushService';
 
 // La Orla es la pantalla del estudiante: va viendo Expedientes y les pone A+ o F. Este service tiene lo
 // que no hace el admin: el siguiente perfil, votar como estudiante, el cupo del dia y deshacer.
@@ -100,6 +101,12 @@ export const vote = async (from: string, to: string, value: GradeValue) => {
     // El "match": si es A+ y el otro ya me habia dado A+, se abre el Date (openDateIfMutual sortea el
     // turno y escribe el primer evento del history). Devuelve el Date o null
     const date = value === 'A+' ? await openDateIfMutual(from, to) : null;
+
+    // Si hay match, se avisa en el movil a la otra persona. No se espera al envio: la respuesta del voto
+    // no tiene que tardar mas por esto, y si el aviso falla el voto sigue siendo bueno
+    if (date) {
+        notifyMatch(from, to, String(date._id)).catch(() => undefined);
+    }
 
     return { grade, date, remaining: await remainingAPlus(from) };
 };
